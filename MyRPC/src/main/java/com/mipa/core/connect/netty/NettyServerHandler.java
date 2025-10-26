@@ -1,0 +1,59 @@
+package com.mipa.core.connect.netty;
+
+import com.mipa.core.common.RpcFrame;
+import com.mipa.core.common.RpcRequest;
+import com.mipa.core.common.RpcResponse;
+import com.mipa.core.enums.FrameType;
+import com.mipa.core.invoke.invoker;
+import com.mipa.core.serializer.BinarySerializer;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.util.CharsetUtil;
+
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+
+
+public class NettyServerHandler extends SimpleChannelInboundHandler<RpcFrame> {
+
+//	@Override
+//	public void channelRead(ChannelHandlerContext ctx, RpcFrame msg) {
+//
+//
+//
+//	}
+//
+//	@Override
+//	public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+//		cause.printStackTrace();
+//		ctx.close();
+//	}
+
+	@Override
+	protected void channelRead0(ChannelHandlerContext channelHandlerContext, RpcFrame frame) throws Exception {
+
+		if (frame.getFrameType() == FrameType.Request) {
+			RpcRequest request = null;
+			try {
+				request = (RpcRequest) BinarySerializer.deserialize(frame.getData());
+
+
+				Object result = invoker.invoke(request);
+
+				RpcResponse response = new RpcResponse(request.getRequestId(), result);
+				byte[] respData = BinarySerializer.serialize(response);
+
+				RpcFrame responseFrame = new RpcFrame(frame.getVersion(),
+						FrameType.Response, frame.getRequestId(), respData.length, respData);
+				channelHandlerContext.writeAndFlush(responseFrame);
+
+			} catch (IOException | ClassNotFoundException | InvocationTargetException | NoSuchMethodException |
+					 InstantiationException | IllegalAccessException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+}
