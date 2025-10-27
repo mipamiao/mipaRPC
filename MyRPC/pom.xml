@@ -32,5 +32,17 @@
             <artifactId>netty-all</artifactId>
             <version>4.1.100.Final</version> <!-- 使用最新稳定版 -->
         </dependency>
+
+        <dependency>
+            <groupId>org.apache.curator</groupId>
+            <artifactId>curator-framework</artifactId>
+            <version>5.5.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.curator</groupId>
+            <artifactId>curator-recipes</artifactId>
+            <version>5.5.0</version>
+        </dependency>
+
     </dependencies>
 </project>

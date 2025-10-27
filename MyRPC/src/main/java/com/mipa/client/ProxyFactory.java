@@ -3,8 +3,7 @@ package com.mipa.client;
 import com.mipa.core.common.Invocation;
 import com.mipa.core.common.URL;
 import com.mipa.core.connect.netty.NettyClient;
-import com.mipa.loadbanlance.LoadBanlance;
-import com.mipa.core.connect.http2.HttpClient;
+import com.mipa.loadbalance.*;
 import com.mipa.register.MapRemoteRegister;
 
 import java.lang.reflect.InvocationHandler;
@@ -24,13 +23,14 @@ public class ProxyFactory {
 
 
 				Invocation invocation = new Invocation(interfaceClass.getName(), method.getName(), method.getParameterTypes(), args);
-				HttpClient httpClient = new HttpClient();
+				//HttpClient httpClient = new HttpClient();
 
-//				List<URL> urls = MapRemoteRegister.get(interfaceClass.getName());
-//
-//				URL url = LoadBanlance.random(urls);
+				List<URL> urls = MapRemoteRegister.getInstance().get(interfaceClass.getName());
 
-				NettyClient client = new NettyClient("localhost", 8080);
+				LoadBalancer balancer = new WeightedRoundRobin();
+				URL url = balancer.select(urls);
+
+				NettyClient client = new NettyClient(url.getHostName(), url.getPort());
 
 				Object result = client.sendAndReceive(invocation);
 

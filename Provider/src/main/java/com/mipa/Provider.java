@@ -11,14 +11,16 @@ public class Provider {
 
 		LocalRegister.regist(HelloService.class.getName(), "1.0", HelloServiceImpl.class);
 
-//		URL url = new URL("localhost", 8080);//todo 获得ip地址
-//		MapRemoteRegister.regist(HelloService.class.getName(), url);
+
+		URL url = new URL("localhost", 8081);//todo 获得ip地址
+		MapRemoteRegister.getInstance().regist(HelloService.class.getName(), url);
+
 //
 //		HttpServer httpServer = new HttpServer();
 //		httpServer.start("localhost", 8080);
 
 		NettyServer server = new NettyServer();
-		server.start("localhost", 8080);
+		server.start(url.getHostName(), url.getPort());
 
 	}
 }
