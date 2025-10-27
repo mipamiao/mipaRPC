@@ -10,7 +10,7 @@ public class Invocation implements Serializable {
 	private Class[] parameterTypes;
 	private Object[] parammeters;
 
-
+	public Invocation(){};
 	public Invocation(String interfaceName, String methodName, Class[] parameterTypes, Object[] parammeters) {
 		this.interfaceName = interfaceName;
 		this.methodName = methodName;

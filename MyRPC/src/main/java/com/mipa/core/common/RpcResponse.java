@@ -7,6 +7,8 @@ public class RpcResponse implements Serializable {
 	public Object result;
 	public String error;
 
+	public RpcResponse(){};
+
 	public RpcResponse(Long requestId, Object result, String error) {
 		this.requestId = requestId;
 		this.result = result;

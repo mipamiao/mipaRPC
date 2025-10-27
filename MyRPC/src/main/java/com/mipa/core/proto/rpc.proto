@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+option java_outer_classname = "RpcProto";
+option java_package = "com.mipa.core.proto";
+
+message RpcRequest {
+  int64 requestId = 1;
+  Invocation invocation = 2;
+}
+message Invocation {
+  string interfaceName = 1;
+  string methodName = 2;
+  bytes parameterTypes = 3;
+  bytes parameters = 4;
+}
+
+message RpcResponse {
+  int64 requestId = 1;
+  bytes result = 2;
+  string error = 3;
+}

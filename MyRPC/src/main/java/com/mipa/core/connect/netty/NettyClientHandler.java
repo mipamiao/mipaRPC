@@ -2,6 +2,7 @@ package com.mipa.core.connect.netty;
 
 import com.mipa.core.common.RpcFrame;
 import com.mipa.core.common.RpcResponse;
+import com.mipa.core.config.Config;
 import com.mipa.core.enums.FrameType;
 import com.mipa.core.serializer.BinarySerializer;
 import io.netty.channel.ChannelHandlerContext;
@@ -23,7 +24,7 @@ public class NettyClientHandler extends SimpleChannelInboundHandler<RpcFrame> {
 		RpcFrame frame = msg;
 		if (frame.getFrameType() == FrameType.Response) {
 			try {
-				RpcResponse resp = (RpcResponse) BinarySerializer.deserialize(frame.getData());
+				RpcResponse resp = (RpcResponse) Config.getInstance().serializer.deserialize(frame.getData(), RpcResponse.class);
 
 				CompletableFuture<Object> future = pendingRequests.remove(msg.getRequestId());
 				if (future != null) {

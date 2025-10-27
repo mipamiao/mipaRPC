@@ -1,16 +1,14 @@
 package com.mipa.register;
 
 import com.mipa.core.common.URL;
-import com.mipa.core.config.config;
+import com.mipa.core.config.Config;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
 import org.apache.curator.framework.recipes.cache.PathChildrenCache;
 import org.apache.curator.retry.ExponentialBackoffRetry;
 import org.apache.zookeeper.CreateMode;
-import org.apache.zookeeper.data.ACL;
 
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 //todo 节点挂掉和新加的检测（心跳机制）， 注册中心的消费者本地缓存（数据更新和缓存一致性和三大问题）
@@ -31,9 +29,10 @@ public class MapRemoteRegister {
 			}
 
 			String instancePath = servicePath + "/" + url.getAddr();
-			client.create().withMode(CreateMode.EPHEMERAL)
-					.forPath(instancePath);
-
+			if (client.checkExists().forPath(instancePath) == null) {
+				client.create().withMode(CreateMode.EPHEMERAL)
+						.forPath(instancePath);
+			}
 			System.out.println("服务注册成功：" + instancePath);
 
 		} catch (Exception e) {
@@ -97,7 +96,7 @@ public class MapRemoteRegister {
 
 	private MapRemoteRegister(){
 		client = CuratorFrameworkFactory.newClient(
-				config.RemoteRegisterHost + ":" + config.RemoteRegisterPort,
+				Config.getInstance().RemoteRegisterHost + ":" + Config.getInstance().RemoteRegisterPort,
 				new ExponentialBackoffRetry(1000, 3)
 		);
 		client.start();

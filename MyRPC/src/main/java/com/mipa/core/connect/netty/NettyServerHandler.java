@@ -3,6 +3,7 @@ package com.mipa.core.connect.netty;
 import com.mipa.core.common.RpcFrame;
 import com.mipa.core.common.RpcRequest;
 import com.mipa.core.common.RpcResponse;
+import com.mipa.core.config.Config;
 import com.mipa.core.enums.FrameType;
 import com.mipa.core.invoke.invoker;
 import com.mipa.core.serializer.BinarySerializer;
@@ -28,13 +29,13 @@ public class NettyServerHandler extends SimpleChannelInboundHandler<RpcFrame> {
 				if (frame.getFrameType() == FrameType.Request) {
 					RpcRequest request = null;
 					try {
-						request = (RpcRequest) BinarySerializer.deserialize(frame.getData());
+						request = Config.getInstance().serializer.deserialize(frame.getData(), RpcRequest.class);
 
 
 						Object result = invoker.invoke(request);
 
 						RpcResponse response = new RpcResponse(request.getRequestId(), result);
-						byte[] respData = BinarySerializer.serialize(response);
+						byte[] respData = Config.getInstance().serializer.serialize(response);
 
 						RpcFrame responseFrame = new RpcFrame(frame.getVersion(),
 								FrameType.Response, frame.getRequestId(), respData.length, respData);

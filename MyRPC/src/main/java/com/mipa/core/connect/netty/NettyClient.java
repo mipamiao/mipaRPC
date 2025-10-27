@@ -3,6 +3,7 @@ package com.mipa.core.connect.netty;
 import com.mipa.core.common.Invocation;
 import com.mipa.core.common.RpcFrame;
 import com.mipa.core.common.RpcRequest;
+import com.mipa.core.config.Config;
 import com.mipa.core.enums.FrameType;
 import com.mipa.core.serializer.BinarySerializer;
 import io.netty.bootstrap.Bootstrap;
@@ -47,7 +48,7 @@ public class NettyClient {
 		CompletableFuture<Object> future = new CompletableFuture<>();
 		pendingRequests.put(requestId, future);
 
-		byte[] reqData = BinarySerializer.serialize(request);
+		byte[] reqData = Config.getInstance().serializer.serialize(request);
 
 		RpcFrame requestFrame = new RpcFrame((byte) 0x01,
 				FrameType.Request, requestId, reqData.length, reqData);

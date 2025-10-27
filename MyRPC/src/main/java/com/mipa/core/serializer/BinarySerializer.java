@@ -2,9 +2,9 @@ package com.mipa.core.serializer;
 
 import java.io.*;
 
-public class BinarySerializer {
+public class BinarySerializer extends Serializer {
 
-	public static byte[] serialize(Object obj) throws IOException {
+	public byte[] serialize(Object obj) throws IOException {
 		try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
 			 ObjectOutputStream oos = new ObjectOutputStream(bos)) {
 			oos.writeObject(obj);
@@ -13,11 +13,12 @@ public class BinarySerializer {
 		}
 	}
 
-	public static Object deserialize(byte[] data)
+	public <T> T deserialize(byte[] data, Class<T> clazz)
 			throws IOException, ClassNotFoundException {
 		try (ByteArrayInputStream bis = new ByteArrayInputStream(data);
 			 ObjectInputStream ois = new ObjectInputStream(bis)) {
-			return ois.readObject();
+			Object obj = ois.readObject();
+			return clazz.cast(obj);
 		}
 	}
 }

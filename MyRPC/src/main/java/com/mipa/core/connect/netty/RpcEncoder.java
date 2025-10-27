@@ -15,7 +15,7 @@ public class RpcEncoder extends MessageToByteEncoder<RpcFrame> {
 		out.writeLong(frame.getRequestId());
 
 		byte[] data = frame.getData();
-		out.writeInt(data.length);
+		out.writeInt(frame.getDataLen());
 		out.writeBytes(data);
 	}
 }
