@@ -1,6 +1,7 @@
 package com.mipa.core.connect.netty;
 
 import com.mipa.core.common.RpcFrame;
+import com.mipa.core.config.Config;
 import com.mipa.core.utils.FrameTypeconvert;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -15,7 +16,8 @@ public class RpcEncoder extends MessageToByteEncoder<RpcFrame> {
 		out.writeLong(frame.getRequestId());
 
 		byte[] data = frame.getData();
-		out.writeInt(frame.getDataLen());
-		out.writeBytes(data);
+		byte[] compressedData = Config.getInstance().compressor.compress(data);
+		out.writeInt(compressedData.length);
+		out.writeBytes(compressedData);
 	}
 }

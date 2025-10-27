@@ -1,6 +1,7 @@
 package com.mipa.core.connect.netty;
 
 import com.mipa.core.common.RpcFrame;
+import com.mipa.core.config.Config;
 import com.mipa.core.enums.FrameType;
 import com.mipa.core.utils.FrameTypeconvert;
 import io.netty.buffer.ByteBuf;
@@ -30,6 +31,7 @@ public class RpcDecoder extends ByteToMessageDecoder {
 		byte[] data = new byte[dataLen];
 		in.readBytes(data);
 
-		out.add(new RpcFrame(version, type, requestId, dataLen, data));
+		byte[] decompressedData = Config.getInstance().compressor.decompress(data);
+		out.add(new RpcFrame(version, type, requestId, decompressedData.length, decompressedData));
 	}
 }

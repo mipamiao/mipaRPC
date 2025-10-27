@@ -1,5 +1,8 @@
 package com.mipa.core.config;
 
+import com.mipa.core.compressor.Compressor;
+import com.mipa.core.compressor.GzipCompressor;
+import com.mipa.core.compressor.Lz4Compressor;
 import com.mipa.core.serializer.BinarySerializer;
 import com.mipa.core.serializer.JsonDataSerializer;
 import com.mipa.core.serializer.KryoSerializer;
@@ -11,7 +14,7 @@ public class Config {
 	public  Integer RemoteRegisterPort = 2181;
 
 	public Serializer serializer = new KryoSerializer();
-
+	public Compressor compressor = new Lz4Compressor();
 
 	private static class innerClass {
 		private static final Config ptr = new Config();
