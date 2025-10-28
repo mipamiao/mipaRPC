@@ -7,8 +7,13 @@ import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.ssl.SslContext;
+import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import io.netty.handler.timeout.IdleStateHandler;
 
+import javax.net.ssl.SSLException;
+import java.io.File;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
@@ -56,20 +61,31 @@ public class ConnectionPool {
 	private Channel createNewChannel(URL url, Map<Long, CompletableFuture<Object>> pendingRequests) {
 		EventLoopGroup group = new NioEventLoopGroup();
 		Bootstrap bootstrap = new Bootstrap();
-		bootstrap.group(group)
-				.channel(NioSocketChannel.class)
-				.option(ChannelOption.TCP_NODELAY, true)
-				.handler(new ChannelInitializer<SocketChannel>() {
-					@Override
-					protected void initChannel(SocketChannel ch) {
-						ChannelPipeline p = ch.pipeline();
-						p.addLast(new IdleStateHandler(0, 10, 0, TimeUnit.SECONDS));
-						p.addLast(new RpcEncoder());
-						p.addLast(new RpcDecoder());
-						p.addLast(new HeartbeatClientHandler());
-						p.addLast(new NettyClientHandler(pendingRequests));
-					}
-				});
+		File trustCert = new File(Config.getInstance().CAPath);
+
+		try {
+			SslContext sslCtx = SslContextBuilder.forClient()
+					.trustManager(InsecureTrustManagerFactory.INSTANCE)
+					.build();
+			bootstrap.group(group)
+					.channel(NioSocketChannel.class)
+					.option(ChannelOption.TCP_NODELAY, true)
+					.handler(new ChannelInitializer<SocketChannel>() {
+						@Override
+						protected void initChannel(SocketChannel ch) {
+							ChannelPipeline p = ch.pipeline();
+							p.addLast(sslCtx.newHandler(ch.alloc(), url.getHostName(), url.getPort()));
+							p.addLast(new IdleStateHandler(0, 10, 0, TimeUnit.SECONDS));
+							p.addLast(new RpcEncoder());
+							p.addLast(new RpcDecoder());
+							p.addLast(new HeartbeatClientHandler());
+							p.addLast(new NettyClientHandler(pendingRequests));
+						}
+					});
+		} catch (SSLException e) {
+			throw new RuntimeException(e);
+		}
+
 		try {
 			return bootstrap.connect(url.getHostName(), url.getPort()).sync().channel();
 		} catch (InterruptedException e) {

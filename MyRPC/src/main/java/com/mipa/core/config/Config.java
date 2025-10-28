@@ -14,6 +14,12 @@ public class Config {
 	public  Integer RemoteRegisterPort = 2181;
 	public  Integer ConnectPoolMaxSize = 10;
 
+	public String keyStorePath = "C:/Users/mipa/Downloads/127.0.0.1.keystore";
+	public String keyStorePwd = "mipamipa";
+
+	public String CAPath = "C:/Users/mipa/Downloads/127.0.0.1.crt";
+	public String CAPwd = "mipamipa";
+
 	public Serializer serializer = new KryoSerializer();
 	public Compressor compressor = new Lz4Compressor();
 
