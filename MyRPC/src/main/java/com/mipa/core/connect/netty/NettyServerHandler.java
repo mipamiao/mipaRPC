@@ -1,6 +1,7 @@
 package com.mipa.core.connect.netty;
 
 import com.mipa.core.common.RpcFrame;
+import com.mipa.core.common.RpcFrameFactory;
 import com.mipa.core.common.RpcRequest;
 import com.mipa.core.common.RpcResponse;
 import com.mipa.core.config.Config;
@@ -34,11 +35,10 @@ public class NettyServerHandler extends SimpleChannelInboundHandler<RpcFrame> {
 
 						Object result = invoker.invoke(request);
 
-						RpcResponse response = new RpcResponse(request.getRequestId(), result);
+						RpcResponse response = new RpcResponse(result);
 						byte[] respData = Config.getInstance().serializer.serialize(response);
 
-						RpcFrame responseFrame = new RpcFrame(frame.getVersion(),
-								FrameType.Response, frame.getRequestId(), respData.length, respData);
+						RpcFrame responseFrame = RpcFrameFactory.Response(frame.getRequestId(), respData);
 						channelHandlerContext.writeAndFlush(responseFrame);
 
 					} catch (IOException | ClassNotFoundException | InvocationTargetException | NoSuchMethodException |

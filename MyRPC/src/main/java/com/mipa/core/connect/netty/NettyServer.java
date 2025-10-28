@@ -7,7 +7,10 @@ import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.CharsetUtil;
+
+import java.util.concurrent.TimeUnit;
 
 public class NettyServer {
 
@@ -25,8 +28,10 @@ public class NettyServer {
 						@Override
 						protected void initChannel(SocketChannel ch) {
 							ChannelPipeline pipeline = ch.pipeline();
+							pipeline.addLast(new IdleStateHandler(15, 0, 0, TimeUnit.SECONDS));
 							pipeline.addLast(new RpcEncoder());
 							pipeline.addLast(new RpcDecoder());
+							pipeline.addLast(new HeartbeatServerHandler());
 							pipeline.addLast(new NettyServerHandler());
 						}
 					});
