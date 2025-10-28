@@ -12,6 +12,7 @@ public class Config {
 
 	public  String RemoteRegisterHost = "localhost";
 	public  Integer RemoteRegisterPort = 2181;
+	public  Integer ConnectPoolMaxSize = 10;
 
 	public Serializer serializer = new KryoSerializer();
 	public Compressor compressor = new Lz4Compressor();

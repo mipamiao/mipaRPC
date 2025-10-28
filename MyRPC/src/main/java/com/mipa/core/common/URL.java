@@ -2,6 +2,8 @@ package com.mipa.core.common;
 
 import org.apache.catalina.Host;
 
+import java.util.Objects;
+
 public class URL {
 	private String hostName;
 	private Integer port;
@@ -42,5 +44,21 @@ public class URL {
 
 	public Integer getWeight() {
 		return weight;
+	}
+
+
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof URL)) return false;
+		URL url = (URL) o;
+		return Objects.equals(hostName, url.hostName) &&
+				Objects.equals(port, url.port);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(hostName, port);
 	}
 }

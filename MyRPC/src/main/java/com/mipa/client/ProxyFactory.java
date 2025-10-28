@@ -30,7 +30,7 @@ public class ProxyFactory {
 				LoadBalancer balancer = new WeightedRoundRobin();
 				URL url = balancer.select(urls);
 
-				NettyClient client = new NettyClient(url.getHostName(), url.getPort());
+				NettyClient client = new NettyClient(url);
 
 				Object result = client.sendAndReceive(invocation);
 
