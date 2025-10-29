@@ -10,12 +10,17 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ProxyFactory {
+
+	private static final Map<String, CircuitBreaker> breakerMap = new ConcurrentHashMap<>();
 
 	public static  <T> T getProxy(Class interfaceClass){
 		//todo 用户配置如何进行代理, error-callback，服务容错与重试，服务mock
 
+		breakerMap.putIfAbsent(interfaceClass.getName(), new CircuitBreaker());
 		Object proxyInstance =  Proxy.newProxyInstance(interfaceClass.getClassLoader(), new Class[]{interfaceClass}, new InvocationHandler() {
 			@Override
 			public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -32,21 +37,20 @@ public class ProxyFactory {
 
 				NettyClient client = new NettyClient(url);
 
-				for(int i = 0 ; i < 30;i++)
-					new Thread(new Runnable() {
-						@Override
-						public void run() {
-							try {
-								client.sendAndReceive(invocation);
-							} catch (Exception e) {
-								throw new RuntimeException(e);
-							}
-						}
-					}).start();
-				Object result = client.sendAndReceive(invocation);
+				CircuitBreaker breaker = breakerMap.get(interfaceClass.getName());
 
-				return result;
+				if (!breaker.allowRequest()) {
+					throw new RuntimeException("服务熔断，拒绝调用");
+				}
 
+				try {
+					Object result = client.sendAndReceive(invocation);
+					breaker.recordSuccess();
+					return result;
+				} catch (Exception e) {
+					breaker.recordFailure();
+					throw e;
+				}
 			}
 		});
 

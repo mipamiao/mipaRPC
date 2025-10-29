@@ -22,7 +22,10 @@ public class Config {
 
 	public String server_secret = "mipamipa";
 
-	public Double rateLimit = 1.0;
+	public Double rateLimit = 10.0;
+
+	public Integer breakerFailureThreshold = 10;
+	public Integer breakerRetryTimePeriod = 5;
 
 	public Serializer serializer = new KryoSerializer();
 	public Compressor compressor = new Lz4Compressor();
