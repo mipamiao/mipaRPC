@@ -3,6 +3,7 @@ package com.mipa.core.connect.netty;
 import com.mipa.core.common.URL;
 import com.mipa.core.config.Config;
 import com.mipa.core.connect.netty.handler.ClientAuthHandler;
+import com.mipa.core.connect.netty.handler.RateLimitingHandler;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;

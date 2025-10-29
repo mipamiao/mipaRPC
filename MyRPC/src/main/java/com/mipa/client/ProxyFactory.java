@@ -32,6 +32,17 @@ public class ProxyFactory {
 
 				NettyClient client = new NettyClient(url);
 
+				for(int i = 0 ; i < 30;i++)
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							try {
+								client.sendAndReceive(invocation);
+							} catch (Exception e) {
+								throw new RuntimeException(e);
+							}
+						}
+					}).start();
 				Object result = client.sendAndReceive(invocation);
 
 				return result;

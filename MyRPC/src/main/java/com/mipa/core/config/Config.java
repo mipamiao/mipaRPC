@@ -22,6 +22,8 @@ public class Config {
 
 	public String server_secret = "mipamipa";
 
+	public Double rateLimit = 1.0;
+
 	public Serializer serializer = new KryoSerializer();
 	public Compressor compressor = new Lz4Compressor();
 
