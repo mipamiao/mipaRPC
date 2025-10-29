@@ -7,12 +7,15 @@ import com.mipa.core.enums.FrameType;
 import com.mipa.core.serializer.BinarySerializer;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class NettyClientHandler extends SimpleChannelInboundHandler<RpcFrame> {
+	private static final Logger log = LoggerFactory.getLogger(NettyClientHandler.class);
 	private final Map<Long, CompletableFuture<Object>> pendingRequests;
 
 	public NettyClientHandler(Map<Long, CompletableFuture<Object>> pendingRequests) {
@@ -25,7 +28,7 @@ public class NettyClientHandler extends SimpleChannelInboundHandler<RpcFrame> {
 		if (frame.getFrameType() == FrameType.Response) {
 			try {
 				RpcResponse resp = (RpcResponse) Config.getInstance().serializer.deserialize(frame.getData(), RpcResponse.class);
-
+				log.info(resp.error);
 				CompletableFuture<Object> future = pendingRequests.remove(msg.getRequestId());
 				if (future != null) {
 					future.complete(resp.getResult());

@@ -10,6 +10,15 @@ public class RpcFrame {
 	private Long requestId;
 	private Integer dataLen;
 	private byte[] data;
+	private byte[] key;
+
+	public byte[] getKey() {
+		return key;
+	}
+
+	public void setKey(byte[] key) {
+		this.key = key;
+	}
 
 	public RpcFrame(byte version, FrameType frameType, Long requestId, Integer dataLen, byte[] data) {
 		this.magicNumber = 0x23239090;
@@ -18,6 +27,7 @@ public class RpcFrame {
 		this.requestId = requestId;
 		this.dataLen = dataLen;
 		this.data = data;
+		this.key = new byte[0];
 	}
 
 	public Integer getMagicNumber() {

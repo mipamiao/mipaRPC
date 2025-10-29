@@ -21,17 +21,26 @@ public class RpcDecoder extends ByteToMessageDecoder {
 		byte version = in.readByte();
 		FrameType type = FrameTypeconvert.convert(in.readByte());
 		long requestId = in.readLong();
-		int dataLen = in.readInt();
 
+		int keyLen = in.readInt();
+		if(in.readableBytes() < keyLen){
+			in.resetReaderIndex();
+			return;
+		}
+		byte[] key = new byte[keyLen];
+		in.readBytes(key);
+
+		int dataLen = in.readInt();
 		if (in.readableBytes() < dataLen) {
 			in.resetReaderIndex();
 			return;
 		}
-
 		byte[] data = new byte[dataLen];
 		in.readBytes(data);
 
 		byte[] decompressedData = Config.getInstance().compressor.decompress(data);
-		out.add(new RpcFrame(version, type, requestId, decompressedData.length, decompressedData));
+		RpcFrame frame = new RpcFrame(version, type, requestId, decompressedData.length, decompressedData);
+		frame.setKey(key);
+		out.add(frame);
 	}
 }

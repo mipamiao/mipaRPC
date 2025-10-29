@@ -14,6 +14,8 @@ public class RpcEncoder extends MessageToByteEncoder<RpcFrame> {
 		out.writeByte(frame.getVersion());
 		out.writeByte(FrameTypeconvert.convert(frame.getFrameType()));
 		out.writeLong(frame.getRequestId());
+		out.writeInt(frame.getKey().length);
+		out.writeBytes(frame.getKey());
 
 		byte[] data = frame.getData();
 		byte[] compressedData = Config.getInstance().compressor.compress(data);

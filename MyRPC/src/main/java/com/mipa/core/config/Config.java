@@ -20,6 +20,8 @@ public class Config {
 	public String CAPath = "C:/Users/mipa/Downloads/127.0.0.1.crt";
 	public String CAPwd = "mipamipa";
 
+	public String server_secret = "mipamipa";
+
 	public Serializer serializer = new KryoSerializer();
 	public Compressor compressor = new Lz4Compressor();
 

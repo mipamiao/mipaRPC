@@ -2,6 +2,7 @@ package com.mipa.core.connect.netty;
 
 import com.mipa.core.common.URL;
 import com.mipa.core.config.Config;
+import com.mipa.core.connect.netty.handler.ClientAuthHandler;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
@@ -79,6 +80,7 @@ public class ConnectionPool {
 							p.addLast(new RpcEncoder());
 							p.addLast(new RpcDecoder());
 							p.addLast(new HeartbeatClientHandler());
+							p.addLast(new ClientAuthHandler());
 							p.addLast(new NettyClientHandler(pendingRequests));
 						}
 					});

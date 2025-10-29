@@ -1,6 +1,7 @@
 package com.mipa.core.connect.netty;
 
 import com.mipa.core.config.Config;
+import com.mipa.core.connect.netty.handler.ServerAuthHandler;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -58,6 +59,7 @@ public class NettyServer {
 							pipeline.addLast(new RpcEncoder());
 							pipeline.addLast(new RpcDecoder());
 							pipeline.addLast(new HeartbeatServerHandler());
+							pipeline.addLast(new ServerAuthHandler());
 							pipeline.addLast(new NettyServerHandler());
 						}
 					});
